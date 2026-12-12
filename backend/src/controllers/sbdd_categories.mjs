@@ -1,72 +1,75 @@
 // =====================================================================
-// controllers/sbdd_categories.mjs - lit req, valide, choisit le code HTTP
+// models/sbdd_categories.mjs - acces aux donnees des categories (SBDD)
 //
-// Aucun SQL ici : il reste dans models/sbdd_categories.mjs.
-// Pas de try/catch : Express 5 envoie une promesse rejetee (ou une
-// ErreurApi lancee) au middleware d'erreur de server.js.
+// Ce fichier suppose la table CATEGORIE et le paquetage categorie_tapi
+// dans le schema sbdd. Le paquetage suit le meme contrat que cours_tapi
+// (chaque fonction retourne un VARCHAR2 au format JSON:API).
+//
+// L'API se connecte avec app3gb : chaque appel est qualifie par le
+// schema de l'equipe (sbdd.categorie_tapi...).
+// Les noms de liaison (:nom_categorie) sont libres : l'appel est positionnel.
+//
+// Comme models/cours.mjs, ce fichier ne connait PAS HTTP.
 // =====================================================================
 
-import logger from "../lib/logger.mjs";
-import { ErreurApi } from "../lib/erreurs.mjs";
-import {
-  getCategories,
-  insertCategorie,
-  updateCategorie,
-  deleteCategorie,
-} from "../models/sbdd_categories.mjs";
+import { appelerTapi } from "../lib/tapi.mjs";
 
-// Le code HTTP vient du document JSON:API retourne par categorie_tapi :
-// meta.statusCode en cas de succes, errors[0].status sinon.
-function codeHttp(doc) {
-  if (doc?.meta?.statusCode)
-    return Number(doc.meta.statusCode);
-  if (doc?.errors?.[0]?.status)
-    return Number(doc.errors[0].status);
-  return 200;
+/**
+ * Recupere une categorie par son ID, ou toutes les categories si l'ID est absent.
+ * @param {number} [idCategorie] - undefined pour GET /api/sbdd/categories
+ */
+export function getCategories(idCategorie) {
+  return appelerTapi(
+    `BEGIN :reto := sbdd.categorie_tapi.get_categorie(:id_categorie); END;`,
+    { id_categorie: idCategorie ?? null }
+  );
 }
 
-function repondre(res, doc, codeSucces) {
-  const code = doc.errors ? codeHttp(doc) : (codeSucces ?? codeHttp(doc));
-  logger.log("info", `Code HTTP envoyé: ${code}`);
-  res.status(code).json(doc);
+/**
+ * Insere une nouvelle categorie.
+ * L'id est genere par la base : la TAPI recoit NULL pour p_id_categorie.
+ * @param {Object} categorie - { NOM_CATEGORIE }
+ */
+export function insertCategorie(categorie) {
+  return appelerTapi(
+    `BEGIN
+       :reto := sbdd.categorie_tapi.ins_categorie(NULL, :nom_categorie, :test);
+     END;`,
+    {
+      nom_categorie: categorie.NOM_CATEGORIE,
+      test: "N",
+    },
+    { commit: true }
+  );
 }
 
-// /api/sbdd/categories/abc : 400 plutot qu'une erreur Oracle (ORA-06502 -> 500)
-function idValide(id) {
-  if (!/^\d+$/.test(id ?? "")) {
-    throw new ErreurApi(400, "Paramètres invalides",
-      "L'id de la catégorie doit être un entier positif.", "-1");
-  }
-  return Number(id);
+/**
+ * Met a jour une categorie.
+ * @param {number} idCategorie - ID de la categorie a modifier
+ * @param {Object} categorie   - { NOM_CATEGORIE }
+ */
+export function updateCategorie(idCategorie, categorie) {
+  return appelerTapi(
+    `BEGIN
+       :reto := sbdd.categorie_tapi.upd_categorie(:id_categorie, :nom_categorie, :test);
+     END;`,
+    {
+      id_categorie: idCategorie,
+      nom_categorie: categorie.NOM_CATEGORIE,
+      test: "N",
+    },
+    { commit: true }
+  );
 }
 
-function corpsValide(body) {
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    throw new ErreurApi(400, "Paramètre catégorie invalide",
-      "Le corps de la requête doit être un objet JSON.", "-1");
-  }
-  return body;
-}
-
-// GET /api/sbdd/categories et GET /api/sbdd/categories/:id
-// req.params.id est undefined sur /api/sbdd/categories : getCategories() renvoie la liste.
-export async function lireCategories(req, res) {
-  const id = req.params.id === undefined ? undefined : idValide(req.params.id);
-  repondre(res, await getCategories(id));
-}
-
-// POST /api/sbdd/categories : req.body est deja converti par express.json()
-export async function creerCategorie(req, res) {
-  repondre(res, await insertCategorie(corpsValide(req.body)), 201);
-}
-
-// PUT /api/sbdd/categories/:id (et PUT /api/sbdd/categories, sans id : 400)
-export async function modifierCategorie(req, res) {
-  const id = idValide(req.params.id);
-  repondre(res, await updateCategorie(id, corpsValide(req.body)));
-}
-
-// DELETE /api/sbdd/categories/:id
-export async function supprimerCategorie(req, res) {
-  repondre(res, await deleteCategorie(idValide(req.params.id)));
+/**
+ * Supprime une categorie.
+ * @param {number} idCategorie - ID de la categorie a supprimer
+ */
+export function deleteCategorie(idCategorie) {
+  return appelerTapi(
+    `BEGIN :reto := sbdd.categorie_tapi.del_categorie(:id_categorie, :test); END;`,
+    { id_categorie: idCategorie, test: "N" },
+    { commit: true }
+  );
 }

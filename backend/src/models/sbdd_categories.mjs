@@ -27,13 +27,13 @@ export function getCategories(idCategorie) {
 
 /**
  * Insere une nouvelle categorie.
- * L'id est genere par la base : la TAPI recoit NULL pour p_id_categorie.
+ * L'id est genere par la base (colonne IDENTITY) : la TAPI ne recoit pas d'id.
  * @param {Object} categorie - { NOM_CATEGORIE }
  */
 export function insertCategorie(categorie) {
   return appelerTapi(
     `BEGIN
-       :reto := sbdd.categorie_tapi.ins_categorie(NULL, :nom_categorie, :test);
+       :reto := sbdd.categorie_tapi.ins_categorie(:nom_categorie, :test);
      END;`,
     {
       nom_categorie: categorie.NOM_CATEGORIE,

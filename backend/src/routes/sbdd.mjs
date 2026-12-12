@@ -14,18 +14,14 @@
 // =====================================================================
 
 import { Router } from "express";
-import * as ctrl from "../controllers/sbdd_commandes.mjs";
-import categoriesRouter from "./sbdd_categories.mjs";
+import commandesRouter from "./sbdd_commandes.mjs";
+import produitsRouter from "./sbdd_produits.mjs";
+import categorieRouter from "./sbdd_categorie.mjs"
 
 const router = Router();
 
-router.use("/categories", categoriesRouter);   // -> /api/sbdd/categories
-
-router.get("/",       ctrl.lireCommandes);
-router.get("/:id",    ctrl.lireCommandes);
-router.post("/",      ctrl.creerCommande);
-router.put("/:id",    ctrl.modifierCommande);
-router.put("/",       ctrl.modifierCommande);
-router.delete("/:id", ctrl.supprimerCommande);
+router.use("/commandes", commandesRouter);   // -> /api/sbdd/commandes
+router.use("/produits", produitsRouter);     // -> /api/sbdd/produits
+router.use("/categories", categorieRouter)   //  -> /api/sbdd/categorie
 
 export default router;

@@ -1,5 +1,5 @@
 CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
-    gc_scope_prefix CONSTANT VARCHAR2(31) := lower($$plsql_unit) || '.';
+    gc_scope_prefix CONSTANT VARCHAR2(261) := lower($$plsql_unit_owner || '.' || $$plsql_unit) || '.';
 
 
     /**
@@ -7,13 +7,12 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
      *
 - @version      2.1.0                refonte pour traiter les exceptions en tableau JSON et ajout de status et format JSON:API
      *
-- @example      l_resultant := categorie_tapi.ins_categorie (NULL, 'patisserie');
+- @example      l_resultant := categorie_tapi.ins_categorie ('patisserie');
      *
 - @issue        n/a
      *
 - @author       Julien Pelletier
 - @created      2026-11-8
-- @param        p_id_categorie      id de la catégorie (optionnel, généré par séquence si NULL)
 - @param        p_nom_categorie     nom de la catégorie
 - @param        p_test              paramètre pour ne pas sauvegarder les tests, si 'N' alors commit
 - @return       l_reponse           objet JSON avec un status et la clé primaire id_categorie de la catégorie créée
@@ -22,35 +21,26 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
 - @exception    OTHERS              exception autre non traitée
      */
     FUNCTION ins_categorie (
-        p_id_categorie  catégorie.id_categorie%TYPE DEFAULT NULL,
-        p_nom_categorie catégorie.nom%TYPE,
+        p_nom_categorie categorie.nom%TYPE,
         p_test          VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2 AS
         l_scope         logger_logs.scope%type := gc_scope_prefix || 'ins_categorie';
         l_params        logger.tab_param;
-        l_id_categorie  catégorie.id_categorie%type;
-        l_id_gen        catégorie.id_categorie%type;
+        l_id_categorie  categorie.id_categorie%type;
         l_reponse       VARCHAR2(4000);
         l_error_mess    VARCHAR2(4000);
         l_error_code    NUMBER;
         ex_nom_categorie_null EXCEPTION;
         PRAGMA EXCEPTION_INIT(ex_nom_categorie_null, -1400);
     BEGIN
-        logger.append_param(l_params, 'p_id_categorie: ', p_id_categorie);
         logger.append_param(l_params, 'p_nom_categorie: ', p_nom_categorie);
 
         logger.log('>>>DÉBUT de la procédure', l_scope, NULL, l_params);
 
-        IF p_id_categorie IS NULL THEN
-            SELECT "CATÉGORIE_ID_CATEGORIE_SEQ".NEXTVAL INTO l_id_gen FROM dual;
-        ELSE
-            l_id_gen := p_id_categorie;
-        END IF;
-
-        INSERT INTO catégorie (
-            id_categorie, nom
+        INSERT INTO categorie (
+            nom
         ) VALUES (
-            l_id_gen, p_nom_categorie
+            p_nom_categorie
         ) RETURNING id_categorie INTO l_id_categorie;
 
         logger.append_param(l_params, 'l_id_categorie: ', l_id_categorie);
@@ -161,15 +151,15 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
 - @exception    OTHERS              exception autre non traitée
      */
     FUNCTION upd_categorie (
-        p_id_categorie IN catégorie.id_categorie%TYPE,
-        p_nom          IN catégorie.nom%TYPE DEFAULT NULL,
+        p_id_categorie IN categorie.id_categorie%TYPE,
+        p_nom          IN categorie.nom%TYPE DEFAULT NULL,
         p_test         VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2 IS
         l_scope         logger_logs.scope%type := gc_scope_prefix || 'upd_categorie';
         l_params        logger.tab_param;
-        l_id_categorie  catégorie.id_categorie%type;
-        l_nom_categorie catégorie.nom%type;
-        r_categorie     catégorie%rowtype;
+        l_id_categorie  categorie.id_categorie%type;
+        l_nom_categorie categorie.nom%type;
+        r_categorie     categorie%rowtype;
         l_nbre_rangee   NUMBER;
         l_reponse       VARCHAR2(4000);
         l_error_mess    VARCHAR2(4000);
@@ -185,10 +175,10 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
         END IF;
 
         SELECT * INTO r_categorie
-        FROM catégorie
+        FROM categorie
         WHERE id_categorie = p_id_categorie;
 
-        UPDATE catégorie
+        UPDATE categorie
         SET nom = COALESCE(p_nom, r_categorie.nom)
         WHERE id_categorie = p_id_categorie
         RETURNING id_categorie, nom INTO l_id_categorie, l_nom_categorie;
@@ -317,7 +307,7 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
 - @exception    OTHERS              exception autre non traitée
      */
     FUNCTION del_categorie (
-        p_id_categorie IN catégorie.id_categorie%TYPE,
+        p_id_categorie IN categorie.id_categorie%TYPE,
         p_test         VARCHAR2 DEFAULT 'N'
     ) RETURN VARCHAR2 IS
         l_scope          logger_logs.scope%type := gc_scope_prefix || 'del_categorie';
@@ -338,7 +328,7 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
             RAISE ex_id_is_null;
         END IF;
 
-        DELETE FROM catégorie
+        DELETE FROM categorie
         WHERE id_categorie = p_id_categorie;
 
         l_nbre_rangee := sql%rowcount;
@@ -459,6 +449,7 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
 - @author       Julien Pelletier
 - @created      2026-11-8
 - @param        p_id_categorie      la clé primaire de la catégorie à retourner les informations, si null retourne toutes les catégories
+- @param        p_limite            nombre maximal de rangées demandé (25 par défaut, plafonné par p_taille)
 - @param        p_debut             rangée de départ
 - @param        p_taille            nombre de rangées à retourner
 - @return       l_reponse           tableau JSON qui contient les informations des catégories
@@ -466,9 +457,10 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
 - @exception    OTHERS              exception autre non traitée, retourné dans un objet JSON avec status et code d erreur -999
      */
     FUNCTION get_categorie (
-        p_id_categorie IN catégorie.id_categorie%TYPE,
+        p_id_categorie IN categorie.id_categorie%TYPE,
+        p_limite       IN NUMBER DEFAULT 25,
         p_debut        IN NUMBER DEFAULT 0,
-        p_taille       IN NUMBER DEFAULT 4
+        p_taille       IN NUMBER DEFAULT 25
     ) RETURN VARCHAR2 IS
         l_scope             logger_logs.scope%type := gc_scope_prefix || 'get_categorie';
         l_params            logger.tab_param;
@@ -477,10 +469,11 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
         l_error_mess        VARCHAR2(4000);
         l_error_code        NUMBER;
         l_offset            NUMBER := GREATEST(NVL(p_debut, 0), 0);
-        l_taille            NUMBER := GREATEST(NVL(p_taille, 4), 1);
+        l_taille            NUMBER := GREATEST(CASE WHEN NVL(p_limite, 0) > 0 THEN LEAST(p_limite, NVL(p_taille, 25)) ELSE NVL(p_taille, 25) END, 1);
         ex_aucune_categorie EXCEPTION;
     BEGIN
         logger.append_param(l_params, 'p_id_categorie: ', p_id_categorie);
+        logger.append_param(l_params, 'p_limite: ', p_limite);
         logger.append_param(l_params, 'p_debut: ', p_debut);
         logger.append_param(l_params, 'p_taille: ', p_taille);
         logger.log('>>>DÉBUT de la procédure', l_scope, NULL, l_params);
@@ -497,7 +490,7 @@ CREATE OR REPLACE PACKAGE BODY categorie_tapi AS
         INTO l_json_cat
         FROM (
             SELECT id_categorie, nom
-            FROM catégorie
+            FROM categorie
             WHERE id_categorie = COALESCE(p_id_categorie, id_categorie)
             ORDER BY id_categorie
             OFFSET l_offset ROWS FETCH NEXT l_taille ROWS ONLY
