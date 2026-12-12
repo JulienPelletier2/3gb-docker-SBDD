@@ -1,9 +1,437 @@
 {
   "info": {
-    "name": "sbdd - API REST",
+    "_postman_id": "a7c1e420-8b3f-4d91-9e12-5b8d2f41a901",
+    "name": "sbdd – API REST",
+    "description": "Tests de /api/sbdd (equipe SBDD).\n\nOrdre : lancer la collection entiere dans l'ordre. POST valide enregistre l'id cree dans idCree, utilise par PUT et DELETE.\n\nbaseUrl vaut http://localhost:3010 (API directe). Pour nginx : npx newman run postman/sbdd.postman_collection.json --env-var baseUrl=http://localhost:8080",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "commandes",
+      "item": [
+        {
+          "name": "GET liste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data est un tableau\", () => pm.expect(pm.response.json().data).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET id existant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data[0].id = 1\", () => pm.expect(Number(pm.response.json().data[0].id)).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "999999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET id non entier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST valide",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const jours = 30 + (Date.now() % 3000);",
+                  "const d = new Date(Date.now() + jours * 86400000);",
+                  "pm.collectionVariables.set(\"dateLivraisonUnique\", d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 201\", () => pm.response.to.have.status(201));",
+                  "const doc = pm.response.json();",
+                  "pm.test(\"data.id >= 1\", () => pm.expect(Number(doc.data.id)).to.be.at.least(1));",
+                  "pm.collectionVariables.set(\"idCree\", doc.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"PRIX_TOTAL\": 45.50,\n  \"DATE_LIVRAISON\": \"{{dateLivraisonUnique}}\",\n  \"STATUS\": \"En preparation\",\n  \"UTILISATEUR_ID_USER\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST invalide (NOT NULL absent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors[0].status = 400\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"400\"));",
+                  "pm.test(\"errors[0].code = -1400\", () => pm.expect(pm.response.json().errors[0].code).to.eql(\"-1400\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"DATE_LIVRAISON\": \"2027-05-01\",\n  \"STATUS\": \"En preparation\",\n  \"UTILISATEUR_ID_USER\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST doublon (UNIQUE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"errors[0].status = 409\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"409\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"PRIX_TOTAL\": 15.50,\n  \"DATE_CREATION\": \"2026-09-29\",\n  \"DATE_LIVRAISON\": \"2026-09-30\",\n  \"STATUS\": \"En preparation\",\n  \"UTILISATEUR_ID_USER\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT id cree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data.id = idCree\", () => pm.expect(String(pm.response.json().data.id)).to.eql(String(pm.collectionVariables.get(\"idCree\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "{{idCree}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"PRIX_TOTAL\": 99.99,\n  \"STATUS\": \"Confirmee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PUT id inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"PRIX_TOTAL\": 50.00,\n  \"STATUS\": \"Confirmee\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE id cree",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"meta.statusCode = 200\", () => pm.expect(Number(pm.response.json().meta.statusCode)).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "{{idCree}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE du même id une 2e fois",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"errors[0].status = 404\", () => pm.expect(pm.response.json().errors[0].status).to.eql(\"404\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sbdd/commandes/{{idCree}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sbdd",
+                "commandes",
+                "{{idCree}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "utilisateur",
       "item": [
@@ -1317,6 +1745,11 @@
     },
     {
       "key": "idCree",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "dateLivraisonUnique",
       "value": "",
       "type": "string"
     }
