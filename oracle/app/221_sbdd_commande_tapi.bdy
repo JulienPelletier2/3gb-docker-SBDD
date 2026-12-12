@@ -13,7 +13,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
         l_scope                   VARCHAR2(61) := gc_scope_prefix || 'ins_commande';
         l_params                  logger.tab_param;
         l_id_commande             commande.id_commande%TYPE;
-        l_date_creation           DATE := coalesce(p_date_creation, SYSDATE);
+        l_date_creation           DATE := coalesce(p_date_creation, TRUNC(SYSDATE));
         l_reponse                 VARCHAR2(4000);
         l_error_mess              VARCHAR2(4000);
         l_error_code              NUMBER;
@@ -36,7 +36,7 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
             RAISE ex_prix_invalide;
         END IF;
 
-        IF p_date_livraison IS NOT NULL AND p_date_livraison < l_date_creation THEN
+        IF p_date_livraison IS NOT NULL AND TRUNC(p_date_livraison) < TRUNC(l_date_creation) THEN
             RAISE ex_date_invalide;
         END IF;
 
@@ -498,7 +498,26 @@ CREATE OR REPLACE PACKAGE BODY COMMANDE_tapi IS
                 )
             );
             RETURN l_reponse;
-
+			
+		WHEN DUP_VAL_ON_INDEX THEN
+            ROLLBACK;
+            l_error_code := SQLCODE;
+            logger.log_error('>>>ERREUR de type DUP_VAL_ON_INDEX', l_scope, NULL, l_params);
+            l_reponse := JSON_OBJECT(
+                'errors' VALUE JSON_ARRAY(
+                    JSON_OBJECT(
+                        'status'  VALUE '409',
+                        'title'   VALUE 'Doublon',
+                        'detail'  VALUE 'Une commande avec cette valeur unique existe déjà',
+                        'code'    VALUE TO_CHAR(l_error_code),
+                        'meta'    VALUE JSON_OBJECT(
+                            'timestamp' VALUE TO_CHAR(SYSDATE, 'YYYY-MM-DD"T"HH24:MI:SS')
+                        )
+                    )
+                )
+            );
+            RETURN l_reponse;
+			
         WHEN OTHERS THEN
             ROLLBACK;
             l_error_mess := SQLERRM;

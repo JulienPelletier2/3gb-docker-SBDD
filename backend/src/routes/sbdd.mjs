@@ -14,15 +14,10 @@
 // =====================================================================
 
 import { Router } from "express";
-import * as ctrl from "../controllers/sbdd_commandes.mjs";
+import commandesRouter from "./sbdd_commandes.mjs";
 
 const router = Router();
 
-router.get("/",       ctrl.lireCommandes);
-router.get("/:id",    ctrl.lireCommandes);
-router.post("/",      ctrl.creerCommande);
-router.put("/:id",    ctrl.modifierCommande);
-router.put("/",       ctrl.modifierCommande);
-router.delete("/:id", ctrl.supprimerCommande);
+router.use("/commandes", commandesRouter);
 
 export default router;

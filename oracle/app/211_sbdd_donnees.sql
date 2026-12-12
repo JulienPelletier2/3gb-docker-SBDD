@@ -41,9 +41,15 @@ INSERT INTO allergene_produit (produits_id_produit, allergene_id_allergene) VALU
 
 -- 4. Commandes et lignes
 INSERT INTO commande (id_commande, prix_total, date_creation, date_livraison, status, utilisateur_id_user)
-VALUES (1, 9.1, DATE '2026-09-29', DATE '2026-09-30', 'En preparation', 2);
+VALUES (1, 9.1,  DATE '2026-09-29', DATE '2026-09-30', 'En preparation', 2);
 INSERT INTO commande (id_commande, prix_total, date_creation, date_livraison, status, utilisateur_id_user)
-VALUES (2, 8.7, DATE '2026-09-29', DATE '2026-10-01', 'Confirmee', 3);
+VALUES (2, 8.7,  DATE '2026-09-29', DATE '2026-10-01', 'Confirmee',      3);
+INSERT INTO commande (id_commande, prix_total, date_creation, date_livraison, status, utilisateur_id_user)
+VALUES (3, 14.5, DATE '2026-09-30', DATE '2026-10-02', 'Confirmee',      1);
+INSERT INTO commande (id_commande, prix_total, date_creation, date_livraison, status, utilisateur_id_user)
+VALUES (4, 22.0, DATE '2026-10-01', DATE '2026-10-05', 'En preparation', 2);
+INSERT INTO commande (id_commande, prix_total, date_creation, date_livraison, status, utilisateur_id_user)
+VALUES (5, 11.4, DATE '2026-10-02', DATE '2026-10-08', 'Confirmee',      3);
 
 INSERT INTO produit_commande (id_produits_commande, qte_commande, commande_id_commande, produits_id_produit) VALUES (1, 1, 1, 1);
 INSERT INTO produit_commande (id_produits_commande, qte_commande, commande_id_commande, produits_id_produit) VALUES (2, 2, 1, 2);
