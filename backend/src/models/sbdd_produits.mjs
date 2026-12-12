@@ -19,21 +19,22 @@
 import { appelerTapi } from "../lib/tapi.mjs";
 
 /**
- * Recupere un produit par son ID, ou une page de produits si l'ID est absent.
+ * Recupere un produit par son ID, ou la liste des produits si l'ID est absent.
+ * La pagination n'est pas transmise : la TAPI utilise ses valeurs par defaut
+ * (25 produits), ce qui suffit pour les donnees de depart.
  * @param {number} [idProduit] - undefined pour GET /api/sbdd/produits
- * @param {number} [debut=0]   - decalage (offset) de la pagination
- * @param {number} [taille=25] - nombre de produits par page
  */
-export function getProduits(idProduit, debut = 0, taille = 25) {
+export function getProduits(idProduit) {
   return appelerTapi(
-    `BEGIN :reto := sbdd.produits_tapi.get_produit(:id_produit, :debut, :taille); END;`,
+    `BEGIN :reto := sbdd.produits_tapi.get_produit(:id_produit); END;`,
     // null : produits_tapi.get_produit retourne alors tous les produits
-    { id_produit: idProduit ?? null, debut: debut ?? 0, taille: taille ?? 25 }
+    { id_produit: idProduit ?? null }
   );
 }
 
 /**
  * Insere un nouveau produit.
+ * La cle generee n'est pas passee : c'est la base qui l'attribue.
  * @param {Object} produit - { PRIX, QTE_DISPO, DESCRIPTION, CATEGORIE_ID_CATEGORIE, NOM }
  */
 export function insertProduit(produit) {
@@ -47,6 +48,7 @@ export function insertProduit(produit) {
       description: produit.DESCRIPTION ?? null,
       categorie_id_categorie: produit.CATEGORIE_ID_CATEGORIE ?? null,
       nom: produit.NOM ?? null,
+      // "N" : la TAPI fait le COMMIT (avec "O", rien n'est valide)
       test: "N",
     },
     { commit: true }
@@ -65,6 +67,7 @@ export function updateProduit(idProduit, produit) {
      END;`,
     {
       id_produit: idProduit,
+      // null : la TAPI ne modifie pas la colonne correspondante
       prix: produit.PRIX ?? null,
       qte_dispo: produit.QTE_DISPO ?? null,
       description: produit.DESCRIPTION ?? null,
