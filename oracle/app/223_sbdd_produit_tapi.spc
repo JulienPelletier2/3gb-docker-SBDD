@@ -98,7 +98,7 @@ create or replace PACKAGE produits_tapi IS
     FUNCTION get_produit (
         p_id_produit  IN produits.id_produit%TYPE DEFAULT NULL,
         p_debut       IN NUMBER DEFAULT 0,
-        p_taille      IN NUMBER DEFAULT 4
+        p_taille      IN NUMBER DEFAULT 25
     ) RETURN VARCHAR2;
 
 END produits_tapi;
