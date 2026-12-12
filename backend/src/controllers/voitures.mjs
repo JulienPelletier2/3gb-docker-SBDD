@@ -9,11 +9,11 @@
 import logger from "../lib/logger.mjs";
 import { ErreurApi } from "../lib/erreurs.mjs";
 import {
-  getVoitures,
-  insertVoiture,
-  updateVoiture,
-  deleteVoiture,
-} from "../models/voitures.mjs";
+  getUtilisateurs,
+  insertUtilisateur,
+  updateUtilisateur,
+  deleteUtilisateur,
+} from "../models/sbdd_utilisateur.mjs";
 
 // Le code HTTP vient du document JSON:API retourne par voitures_tapi :
 // meta.statusCode en cas de succes, errors[0].status sinon.
