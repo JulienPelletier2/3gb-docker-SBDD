@@ -1,7 +1,27 @@
 CREATE OR REPLACE PACKAGE BODY utilisateur_tapi AS
 
     gc_scope_prefix CONSTANT VARCHAR2(261) := lower($$plsql_unit_owner || '.' || $$plsql_unit) || '.';
-
+FUNCTION err_json (
+        p_status IN VARCHAR2,
+        p_title  IN VARCHAR2,
+        p_detail IN VARCHAR2,
+        p_code   IN NUMBER
+    ) RETURN VARCHAR2 IS
+    BEGIN
+        RETURN JSON_OBJECT(
+            'errors' VALUE JSON_ARRAY(
+                JSON_OBJECT(
+                    'status' VALUE p_status,
+                    'title'  VALUE p_title,
+                    'detail' VALUE p_detail,
+                    'code'   VALUE TO_CHAR(p_code),
+                    'meta'   VALUE JSON_OBJECT(
+                        'timestamp' VALUE TO_CHAR(SYSDATE, 'YYYY-MM-DD"T"HH24:MI:SS')
+                    )
+                )
+            )
+        );
+    END err_json;
 /**
 
     * Description fonction pour retourner les information d'un utilisateur 
@@ -190,7 +210,7 @@ CREATE OR REPLACE PACKAGE BODY utilisateur_tapi AS
                             'Erreur OTHERS lors de la suppression de l''utilisateur', l_error_code);
     END del_utilisateur;
 
-     *Description   fonction pour mettre à jour un utilisateur - ATTENTION cette fonction ne peut pas mettre une colonne à null
+     /*Description   fonction pour mettre à jour un utilisateur - ATTENTION cette fonction ne peut pas mettre une colonne à null
     *
     * @version      2.1.0               refonte pour traiter les exceptions en tableau JSON et ajout de status et format JSON:API
     *

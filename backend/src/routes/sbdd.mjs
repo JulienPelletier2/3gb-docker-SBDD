@@ -14,10 +14,10 @@
 // =====================================================================
 
 import { Router } from "express";
-import commandesRouter from "./sbdd_commandes.mjs";
+import utilisateursRouter from "./sbdd_utilisateur.mjs";
 
 const router = Router();
 
-router.use("/commandes", commandesRouter);
+router.use("/utilisateur", utilisateursRouter);
 
 export default router;
