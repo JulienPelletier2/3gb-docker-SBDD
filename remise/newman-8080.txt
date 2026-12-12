@@ -1,0 +1,365 @@
+﻿newman
+
+sbdd ΓÇô API REST
+
+Γûí commandes
+Γöö GET liste
+  GET http://localhost:8080/api/sbdd/commandes [200 OK, 1.25kB, 54ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 200
+  ΓêÜ  data est un tableau
+
+Γöö GET id existant
+  GET http://localhost:8080/api/sbdd/commandes/1 [200 OK, 541B, 23ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 200
+  ΓêÜ  data[0].id = 1
+
+Γöö GET id inexistant
+  GET http://localhost:8080/api/sbdd/commandes/999999 [404 Not Found, 447B, 20ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 404
+  ΓêÜ  errors[0].status = 404
+
+Γöö GET id non entier
+  GET http://localhost:8080/api/sbdd/commandes/abc [400 Bad Request, 458B, 8ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 400
+  ΓêÜ  errors[0].status = 400
+
+Γöö POST valide
+  POST http://localhost:8080/api/sbdd/commandes [201 Created, 509B, 22ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 201
+  ΓêÜ  data.id >= 1
+
+Γöö POST invalide (NOT NULL absent)
+  POST http://localhost:8080/api/sbdd/commandes [400 Bad Request, 476B, 17ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 400
+  ΓêÜ  errors[0].status = 400
+  ΓêÜ  errors[0].code = -1400
+
+Γöö POST doublon (UNIQUE)
+  POST http://localhost:8080/api/sbdd/commandes [409 Conflict, 438B, 19ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 409
+  ΓêÜ  errors[0].status = 409
+
+Γöö PUT id cree
+  PUT http://localhost:8080/api/sbdd/commandes/121 [200 OK, 500B, 17ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 200
+  ΓêÜ  data.id = idCree
+
+Γöö PUT id inexistant
+  PUT http://localhost:8080/api/sbdd/commandes/999999 [404 Not Found, 444B, 13ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 404
+  ΓêÜ  errors[0].status = 404
+
+Γöö DELETE id cree
+  DELETE http://localhost:8080/api/sbdd/commandes/121 [200 OK, 348B, 15ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 200
+  ΓêÜ  meta.statusCode = 200
+
+Γöö DELETE du m├¬me id une 2e fois
+  DELETE http://localhost:8080/api/sbdd/commandes/121 [404 Not Found, 451B, 11ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code 404
+  ΓêÜ  errors[0].status = 404
+
+Γûí utilisateur
+Γöö GET liste
+  GET http://localhost:8080/api/sbdd/utilisateur [200 OK, 663B, 15ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 200
+  ΓêÜ  Au moins 3 utilisateurs
+
+Γöö GET id existant
+  GET http://localhost:8080/api/sbdd/utilisateur/1 [200 OK, 462B, 13ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 200
+  ΓêÜ  data[0].id vaut 1
+
+Γöö GET id inexistant
+  GET http://localhost:8080/api/sbdd/utilisateur/999999 [404 Not Found, 454B, 15ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 404
+
+Γöö GET id non entier
+  GET http://localhost:8080/api/sbdd/utilisateur/abc [400 Bad Request, 460B, 7ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 400
+
+Γöö POST valide
+  POST http://localhost:8080/api/sbdd/utilisateur [201 Created, 435B, 23ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 201
+  ΓêÜ  Enregistre data.id
+
+Γöö POST sans NOM (NOT NULL)
+  POST http://localhost:8080/api/sbdd/utilisateur [400 Bad Request, 466B, 29ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 400
+
+Γöö POST doublon (courriel)
+  POST http://localhost:8080/api/sbdd/utilisateur [409 Conflict, 432B, 23ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 409
+
+Γöö PUT id cree
+  PUT http://localhost:8080/api/sbdd/utilisateur/109 [200 OK, 439B, 27ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 200
+
+Γöö PUT id inexistant
+  PUT http://localhost:8080/api/sbdd/utilisateur/999999 [404 Not Found, 439B, 22ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 404
+
+Γöö DELETE id cree
+  DELETE http://localhost:8080/api/sbdd/utilisateur/109 [200 OK, 351B, 23ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 200
+
+Γöö DELETE meme id (2e fois)
+  DELETE http://localhost:8080/api/sbdd/utilisateur/109 [404 Not Found, 435B, 22ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  Code HTTP 404
+
+Γûí produits
+Γöö GET liste
+  GET http://localhost:8080/api/sbdd/produits [200 OK, 997B, 21ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  GET liste : 200
+
+Γöö GET id existant
+  GET http://localhost:8080/api/sbdd/produits/1 [200 OK, 528B, 20ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  GET id existant : 200
+
+Γöö GET id inexistant
+  GET http://localhost:8080/api/sbdd/produits/999999 [404 Not Found, 446B, 22ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  GET id inexistant : 404
+
+Γöö GET id non entier
+  GET http://localhost:8080/api/sbdd/produits/abc [400 Bad Request, 454B, 9ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  GET id non entier : 400
+
+Γöö POST valide
+  POST http://localhost:8080/api/sbdd/produits [201 Created, 492B, 22ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  POST valide : 201
+
+Γöö POST sans NOT NULL
+  POST http://localhost:8080/api/sbdd/produits [400 Bad Request, 436B, 22ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  POST sans NOT NULL : 400
+
+Γöö POST doublon
+  POST http://localhost:8080/api/sbdd/produits [409 Conflict, 459B, 25ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  POST doublon : 409
+
+Γöö PUT id cree
+  PUT http://localhost:8080/api/sbdd/produits/106 [200 OK, 487B, 35ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  PUT id cree : 200
+
+Γöö PUT id inexistant
+  PUT http://localhost:8080/api/sbdd/produits/999999 [404 Not Found, 454B, 20ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  PUT id inexistant : 404
+
+Γöö DELETE id cree
+  DELETE http://localhost:8080/api/sbdd/produits/106 [200 OK, 348B, 24ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  DELETE id cree : 200
+
+Γöö DELETE 2e fois
+  DELETE http://localhost:8080/api/sbdd/produits/106 [404 Not Found, 456B, 23ms]
+  ΓêÜ  Document JSON:API
+  ΓêÜ  DELETE 2e fois : 404
+
+Γûí categories
+Γöö GET liste
+  GET http://localhost:8080/api/sbdd/categories [404 Not Found, 342B, 11ms]
+  1. Document JSON:API
+  2. GET liste : 200
+
+Γöö GET id existant
+  GET http://localhost:8080/api/sbdd/categories/1 [404 Not Found, 342B, 12ms]
+  3. Document JSON:API
+  4. GET id existant : 200
+
+Γöö GET id inexistant
+  GET http://localhost:8080/api/sbdd/categories/999999 [404 Not Found, 342B, 9ms]
+  5. Document JSON:API
+  ΓêÜ  GET id inexistant : 404
+
+Γöö GET id non entier
+  GET http://localhost:8080/api/sbdd/categories/abc [404 Not Found, 342B, 11ms]
+  6. Document JSON:API
+  7. GET id non entier : 400
+
+Γöö POST valide
+  POST http://localhost:8080/api/sbdd/categories [404 Not Found, 342B, 10ms]
+  8. Document JSON:API
+  9. POST valide : 201
+ 10Γáä TypeError in test-script
+
+Γöö POST sans NOM_CATEGORIE (NOT NULL)
+  POST http://localhost:8080/api/sbdd/categories [404 Not Found, 342B, 10ms]
+ 11. Document JSON:API
+ 12. POST sans NOM_CATEGORIE (NOT NULL) : 400
+
+Γöö POST doublon (nom)
+  POST http://localhost:8080/api/sbdd/categories [404 Not Found, 342B, 10ms]
+ 13. Document JSON:API
+ 14. POST doublon (nom) : 409
+
+Γöö PUT id cree
+  PUT http://localhost:8080/api/sbdd/categories/106 [404 Not Found, 342B, 9ms]
+ 15. Document JSON:API
+ 16. PUT id cree : 200
+
+Γöö PUT id inexistant
+  PUT http://localhost:8080/api/sbdd/categories/999999 [404 Not Found, 342B, 11ms]
+ 17. Document JSON:API
+  ΓêÜ  PUT id inexistant : 404
+
+Γöö DELETE id cree
+  DELETE http://localhost:8080/api/sbdd/categories/106 [404 Not Found, 342B, 9ms]
+ 18. Document JSON:API
+ 19. DELETE id cree : 200
+
+Γöö DELETE meme id (2e fois)
+  DELETE http://localhost:8080/api/sbdd/categories/106 [404 Not Found, 342B, 9ms]
+ 20. Document JSON:API
+  ΓêÜ  DELETE meme id (2e fois) : 404
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö¼ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé                         Γöé         executed Γöé          failed Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé              iterations Γöé                1 Γöé               0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé                requests Γöé               44 Γöé               0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé            test-scripts Γöé               88 Γöé               1 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé      prerequest-scripts Γöé                1 Γöé               0 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö╝ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé              assertions Γöé              103 Γöé              19 Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓö┤ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé total run duration: 4.5s                                     Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé total data received: 8.25kB (approx)                         Γöé
+Γö£ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöñ
+Γöé average response time: 17ms [min: 7ms, max: 54ms, s.d.: 8ms] Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+
+[31m   # [39m[31m failure        [39m[31m detail                                                   [39m
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 01.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / GET liste"                          
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 02.  AssertionError  GET liste : 200                                          
+                      expected response to have status code 200 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / GET liste"                          
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 03.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / GET id existant"                    
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 04.  AssertionError  GET id existant : 200                                    
+                      expected response to have status code 200 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / GET id existant"                    
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 05.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / GET id inexistant"                  
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 06.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / GET id non entier"                  
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 07.  AssertionError  GET id non entier : 400                                  
+                      expected response to have status code 400 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / GET id non entier"                  
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 08.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / POST valide"                        
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 09.  AssertionError  POST valide : 201                                        
+                      expected response to have status code 201 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / POST valide"                        
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 10.  TypeError                                                                
+                      Cannot read properties of undefined (reading 'id')       
+                      at test-script                                           
+                      inside "categories / POST valide"                        
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 11.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / POST sans NOM_CATEGORIE (NOT NULL)" 
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 12.  AssertionError  POST sans NOM_CATEGORIE (NOT NULL) : 400                 
+                      expected response to have status code 400 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / POST sans NOM_CATEGORIE (NOT NULL)" 
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 13.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / POST doublon (nom)"                 
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 14.  AssertionError  POST doublon (nom) : 409                                 
+                      expected response to have status code 409 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / POST doublon (nom)"                 
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 15.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / PUT id cree"                        
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 16.  AssertionError  PUT id cree : 200                                        
+                      expected response to have status code 200 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / PUT id cree"                        
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 17.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / PUT id inexistant"                  
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 18.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / DELETE id cree"                     
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 19.  AssertionError  DELETE id cree : 200                                     
+                      expected response to have status code 200 but got 404    
+                      at assertion:0 in test-script                            
+                      inside "categories / DELETE id cree"                     
+[90m     [39m[90m                [39m[90m                                                          [39m
+ 20.  AssertionError  Document JSON:API                                        
+                      data + meta, ou errors[]: expected false to be true      
+                      at assertion:0 in test-script                            
+                      inside "categories / DELETE meme id (2e fois)"           

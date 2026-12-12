@@ -1,0 +1,386 @@
+﻿
+##################################################################
+## Equipe SBDD : schema sbdd, scripts 200 a 299
+##################################################################
+
+==================================================================
+==> 16_equipe.sql   (system)
+==================================================================
+[3GB] Compte sbdd existe deja : ses objets sont conserves.
+
+PL/SQL procedure successfully completed.
+
+
+Grant succeeded.
+
+
+User altered.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Synonym created.
+
+
+Synonym created.
+
+
+USERNAME     ACCOUNT_STATUS   DEFAULT_TABLESPACE
+------------ ---------------- ------------------------------
+SBDD	     OPEN	      TBS_3GB
+
+==================================================================
+==> 210_sbdd_schema.sql   (sbdd)
+==================================================================
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+==================================================================
+==> 211_sbdd_donnees.sql   (sbdd)
+==================================================================
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Commit complete.
+
+
+NB_UTILISATEUR
+--------------
+	     3
+
+
+NB_CATEGORIE
+------------
+	   3
+
+
+NB_ALLERGENE
+------------
+	   4
+
+
+   NB_ROLE
+----------
+	 2
+
+
+  NB_DROIT
+----------
+	 2
+
+
+NB_SESSIONS
+-----------
+	  2
+
+
+NB_PRODUITS
+-----------
+	  4
+
+
+NB_ALLERGENE_PRODUIT
+--------------------
+		   5
+
+
+NB_COMMANDE
+-----------
+	  5
+
+
+NB_PRODUIT_COMMANDE
+-------------------
+		  4
+
+
+NB_GATEAU_SUR_MESURE
+--------------------
+		   2
+
+==================================================================
+==> 221_sbdd_commande_tapi.spc   (sbdd)
+==================================================================
+
+Package created.
+
+No errors.
+
+==================================================================
+==> 221_sbdd_commande_tapi.bdy   (sbdd)
+==================================================================
+
+Package body created.
+
+No errors.
+
+==================================================================
+==> 222_sbdd_categorie_tapi.spc   (sbdd)
+==================================================================
+
+Package created.
+
+==================================================================
+==> 222_sbdd_categorie_tapi.bdy   (sbdd)
+==================================================================
+
+Package body created.
+
+==================================================================
+==> 223_sbdd_produit_tapi.spc   (sbdd)
+==================================================================
+
+Package created.
+
+==================================================================
+==> 223_sbdd_produit_tapi.bdy   (sbdd)
+==================================================================
+
+Package body created.
+
+==================================================================
+==> 224_SBDD_utilisateur_tapi.spc   (sbdd)
+==================================================================
+
+Package created.
+
+No errors.
+
+==================================================================
+==> 224_sbdd_utilisateur_tapi.bdy   (sbdd)
+==================================================================
+
+Package body created.
+
+No errors.
+
+==================================================================
+==> 231_test_sbdd_commande_tapi.spc   (sbdd)
+==================================================================
+
+Package created.
+
+No errors.
+
+==================================================================
+==> 231_test_sbdd_commande_tapi.bdy   (sbdd)
+==================================================================
+
+Package body created.
+
+No errors.
+
+==================================================================
+==> 232_test_sbdd_categorie_tapi.spc   (sbdd)
+==================================================================
+
+Package created.
+
+No errors.
+
+==================================================================
+==> 232_test_sbdd_categorie_tapi.bdy   (sbdd)
+==================================================================
+
+Package body created.
+
+No errors.
+
+==================================================================
+==> 233_test_sbdd_produit_tapi.spc   (sbdd)
+==================================================================
+Cr├⌐ation du package spec de tests test_produits_tapi.
+
+Package created.
+
+No errors.
+
+==================================================================
+==> 233_test_sbdd_produit_tapi.bdy   (sbdd)
+==================================================================
+Cr├⌐ation du package body de tests test_produits_tapi.
+
+Warning: Package Body created with compilation errors.
+
+Errors for PACKAGE BODY TEST_PRODUITS_TAPI:
+
+LINE/COL ERROR
+-------- -----------------------------------------------------------------
+11/9	 PL/SQL: SQL Statement ignored
+11/21	 PL/SQL: ORA-00942: table or view does not exist
+
+*** ECHEC dans 233_test_sbdd_produit_tapi.bdy : lire le message ci-dessus.
+*** Corriger le script, puis relancer la meme commande.
