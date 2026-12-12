@@ -15,8 +15,11 @@
 
 import { Router } from "express";
 import * as ctrl from "../controllers/sbdd_commandes.mjs";
+import categoriesRouter from "./sbdd_categories.mjs";
 
 const router = Router();
+
+router.use("/categories", categoriesRouter);   // -> /api/sbdd/categories
 
 router.get("/",       ctrl.lireCommandes);
 router.get("/:id",    ctrl.lireCommandes);
